@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mój Sklep v2</title>
+<style>
+body{font-family:Arial;margin:0;background:#f2f2f2}
+header{background:#111;color:#fff;padding:18px;text-align:center}
+nav{background:#222;padding:10px;text-align:center}
+nav button{margin:5px;padding:8px 14px;border:none;border-radius:8px;background:#444;color:#fff;cursor:pointer}
+nav button:hover{background:#666}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;padding:20px}
+.card{background:#fff;padding:15px;border-radius:14px;box-shadow:0 5px 15px rgba(0,0,0,.12);text-align:center}
+.card img{width:100%;border-radius:12px}
+.price{font-size:18px;font-weight:bold;margin:6px 0}
+button.buy{background:#111;color:white;border:none;padding:10px 15px;border-radius:10px;cursor:pointer;margin-top:10px}
+button.buy:hover{background:#333}
+.cart{position:fixed;right:15px;top:15px;background:white;padding:15px;border-radius:14px;width:270px;box-shadow:0 5px 20px rgba(0,0,0,.25);max-height:80vh;overflow:auto}
+.cart h3{margin-top:0}
+.cart li{margin:6px 0}
+.checkout{margin-top:10px;width:100%;background:green;color:white;border:none;padding:10px;border-radius:10px;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center}
+.modal-box{background:#fff;padding:20px;border-radius:16px;width:320px}
+input{width:100%;padding:8px;margin:6px 0;border-radius:8px;border:1px solid #ccc}
+</style>
+</head>
+<body>
+<header><h1>Mój Sklep Internetowy</h1></header>
+<nav id="categories"></nav>
+<div class="products" id="products"></div>
+<div class="cart">
+<h3>Koszyk</h3>
+<ul id="cartItems"></ul>
+<strong>Razem: <span id="total">0</span> zł</strong>
+<button class="checkout" onclick="openCheckout()">Zamów</button>
+</div>
+<div class="modal" id="modal">
+<div class="modal-box">
+<h3>Dane zamówienia</h3>
+<input id="name" placeholder="Imię i nazwisko">
+<input id="email" placeholder="Email">
+<input id="address" placeholder="Adres">
+<button class="checkout" onclick="placeOrder()">Potwierdź</button>
+</div>
+</div>
+<script>
+const products=[
+{id:1,name:"Koszulka",price:79,cat:"Ubrania",img:"https://picsum.photos/300?1"},
+{id:2,name:"Bluza",price:149,cat:"Ubrania",img:"https://picsum.photos/300?2"},
+{id:3,name:"Czapka",price:49,cat:"Akcesoria",img:"https://picsum.photos/300?3"},
+{id:4,name:"Plakat",price:39,cat:"Dekoracje",img:"https://picsum.photos/300?4"},
+{id:5,name:"Kubek",price:59,cat:"Akcesoria",img:"https://picsum.photos/300?5"}
+];
+let cart=JSON.parse(localStorage.getItem("cart"))||[];
+function saveCart(){localStorage.setItem("cart",JSON.stringify(cart));renderCart();}
+function addToCart(id){const p=products.find(x=>x.id===id);cart.push(p);saveCart();}
+function removeItem(i){cart.splice(i,1);saveCart();}
+function renderProducts(filter="Wszystko"){const c=document.getElementById("products");c.innerHTML="";products.filter(p=>filter==="Wszystko"||p.cat===filter).forEach(p=>{c.innerHTML+=`<div class='card'><img src='${p.img}'><h3>${p.name}</h3><div class='price'>${p.price} zł</div><button class='buy' onclick='addToCart(${p.id})'>Dodaj</button></div>`});}
+function renderCart(){const list=document.getElementById("cartItems");list.innerHTML="";let total=0;cart.forEach((item,i)=>{total+=item.price;list.innerHTML+=`<li>${item.name} ${item.price} zł <button onclick='removeItem(${i})'>X</button></li>`});document.getElementById("total").innerText=total;}
+function renderCategories(){const nav=document.getElementById("categories");const cats=["Wszystko",...new Set(products.map(p=>p.cat))];cats.forEach(c=>{nav.innerHTML+=`<button onclick="renderProducts('${c}')">${c}</button>`});}
+function openCheckout(){document.getElementById("modal").style.display="flex"}
+function placeOrder(){const name=document.getElementById("name").value;if(!name)return alert("Podaj dane");localStorage.setItem("lastOrder",JSON.stringify({name,cart}));cart=[];saveCart();alert("Zamówienie zapisane (demo)");document.getElementById("modal").style.display="none"}
+renderCategories();renderProducts();renderCart();
+</script>
+</body>
+</html>
